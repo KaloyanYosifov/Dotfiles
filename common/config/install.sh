@@ -59,6 +59,7 @@ function install_herdr {
 
     mkdir -p $HERDR_PATH
     ln -sf $SCRIPT_DIR/herdr/config.toml $HERDR_PATH/config.toml
+    herdr plugin link $SCRIPT_DIR/herdr/plugins/last-workspace
 
     echo "Herdr config installed"
 }

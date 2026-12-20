@@ -16,6 +16,7 @@ status_indicators = "symbols"
 # Blue from ../alacritty/theme.toml.
 accent = "#2f5af3"
 pane_scrollbars = false
+pane_borders = "always"
 show_agent_labels_on_pane_borders = true
 # Tabs get a number, then ../zsh/plugins/4_herdr_tab_title.zsh names them after the running command.
 prompt_new_tab_name = false
@@ -45,7 +46,6 @@ previous_tab = "ctrl+b"
 last_pane = "prefix+a"
 detach = "prefix+d"
 clear_pane = "prefix+ctrl+l"
-previous_workspace = "prefix+("
 
 # j/k in the workspace picker (prefix+w) and navigate mode. Pane up/down move to shift
 # because navigate mode uses j/k for panes by default.
@@ -53,6 +53,13 @@ navigate_workspace_up = ["k", "up"]
 navigate_workspace_down = ["j", "down"]
 navigate_pane_up = "shift+k"
 navigate_pane_down = "shift+j"
+
+# tmux: ( = switch-client -l. previous_workspace uses sidebar order, so the
+# plugins/last-workspace plugin records the last focused workspace.
+[[keys.command]]
+key = "prefix+("
+type = "plugin_action"
+command = "dotfiles.last-workspace.back"
 
 # tmux: q = display-panes. Herdr has no pane overlays, so ../../bin/herdr-display-panes
 # draws a map of the tab with a number in each pane.

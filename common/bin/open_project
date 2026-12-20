@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
 
-if [[ $HERDR_ENV != 1 ]]; then
-    echo "open_project runs only inside herdr"
-    exit 1
-fi
-
 if [[ $# -eq 1 ]]; then
     selected=$1
 else
@@ -17,13 +12,22 @@ fi
 
 selected_name=$(basename "$selected" | tr . _)
 
+if ! herdr status server 2> /dev/null | grep -q '^status: running'; then
+    nohup herdr server > /dev/null 2>&1 &
+    for _ in $(seq 50); do
+        herdr status server 2> /dev/null | grep -q '^status: running' && break
+        sleep 0.1
+    done
+fi
+
 workspace_id=$(herdr workspace list | jq -r --arg label "$selected_name" \
     '.result.workspaces[] | select(.label == $label) | .workspace_id' | head -n 1)
 
 if [[ -n $workspace_id ]]; then
     herdr workspace focus "$workspace_id" > /dev/null
-    exit 0
+else
+    pane_id=$(herdr workspace create --cwd "$selected" --label "$selected_name" --focus | jq -r .result.root_pane.pane_id)
+    herdr pane send-text "$pane_id" "init-tmux" > /dev/null
 fi
 
-pane_id=$(herdr workspace create --cwd "$selected" --label "$selected_name" --focus | jq -r .result.root_pane.pane_id)
-herdr pane send-text "$pane_id" "init-tmux" > /dev/null
+[[ $HERDR_ENV == 1 ]] || exec herdr

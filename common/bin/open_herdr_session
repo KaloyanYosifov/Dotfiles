@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+[[ $# -ne 0 ]] && echo "Please do not pass any paramters" && exit 1
+
+workspace_id=$(herdr workspace list \
+    | jq -r '.result.workspaces[] | "\(.workspace_id)\t\(.label)"' \
+    | fzf --with-nth 2 --delimiter '\t' \
+    | cut -f1)
+
+[[ -z $workspace_id ]] && echo "No session selected" && exit 2
+
+herdr workspace focus "$workspace_id" > /dev/null
+
+[[ $HERDR_ENV == 1 ]] || exec herdr

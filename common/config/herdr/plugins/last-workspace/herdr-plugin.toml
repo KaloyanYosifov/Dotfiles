@@ -1,0 +1,19 @@
+id = "dotfiles.last-workspace"
+name = "Last workspace"
+version = "0.1.0"
+min_herdr_version = "0.9.0"
+description = "Go back to the last focused workspace, like tmux switch-client -l"
+platforms = ["macos", "linux"]
+
+[[startup]]
+command = ["./last-workspace"]
+
+[[events]]
+on = "workspace.focused"
+command = ["./last-workspace"]
+
+[[actions]]
+id = "back"
+title = "Last workspace"
+contexts = ["workspace"]
+command = ["./last-workspace"]
