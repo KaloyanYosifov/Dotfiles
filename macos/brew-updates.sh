@@ -93,7 +93,7 @@ brew install FelixKratz/formulae/sketchybar
 brew install docker
 
 # Terminal utilities
-brew install fzf tmux tree
+brew install fzf herdr tree
 
 # File management
 brew install copyq
@@ -158,7 +158,7 @@ brew install argon2 augeas autoconf automake bdw-gc berkeley-db \
     libunistring libusb libuv libvidstab libvmaf libvorbis \
     libvpx libvterm libyaml libzip llvm luv lz4 md4c mpfr \
     msgpack nasm nginx npth openblas openexr openjpeg openldap \
-    openssl openjdk pigz pinentry pkg-config sqlite tmux tree \
+    openssl openjdk pigz pinentry pkg-config sqlite tree \
     tree-sitter unixodbc volta webp wimlib woff2 x264 x265
 
 # ==============================================================================

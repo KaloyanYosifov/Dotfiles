@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 
+if [[ $HERDR_ENV != 1 ]]; then
+    echo "open_project runs only inside herdr"
+    exit 1
+fi
+
 if [[ $# -eq 1 ]]; then
     selected=$1
 else
@@ -12,33 +17,13 @@ fi
 
 selected_name=$(basename "$selected" | tr . _)
 
-if [[ $HERDR_ENV == 1 ]]; then
-    workspace_id=$(herdr workspace list | jq -r --arg label "$selected_name" \
-        '.result.workspaces[] | select(.label == $label) | .workspace_id' | head -n 1)
+workspace_id=$(herdr workspace list | jq -r --arg label "$selected_name" \
+    '.result.workspaces[] | select(.label == $label) | .workspace_id' | head -n 1)
 
-    if [[ -n $workspace_id ]]; then
-        herdr workspace focus "$workspace_id" > /dev/null
-        exit 0
-    fi
-
-    pane_id=$(herdr workspace create --cwd "$selected" --label "$selected_name" --focus | jq -r .result.root_pane.pane_id)
-    herdr pane send-text "$pane_id" "init-tmux" > /dev/null
+if [[ -n $workspace_id ]]; then
+    herdr workspace focus "$workspace_id" > /dev/null
     exit 0
 fi
 
-tmux_running=$(pgrep tmux)
-
-function open_session {
-    [[ -z $TMUX ]] && tmux at -t $selected_name || tmux switch-client -t $selected_name
-}
-
-if tmux has-session -t "$selected_name" 2>/dev/null; then
-    open_session
-
-    exit 0
-fi
-
-tmux new-session -ds $selected_name -c $selected
-
-tmux send-keys -t $selected_name "init-tmux" 
-open_session
+pane_id=$(herdr workspace create --cwd "$selected" --label "$selected_name" --focus | jq -r .result.root_pane.pane_id)
+herdr pane send-text "$pane_id" "init-tmux" > /dev/null

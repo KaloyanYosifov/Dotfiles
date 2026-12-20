@@ -38,7 +38,6 @@ alias clearlocalbranches="git branch | grep -v "master" | xargs git branch -D"
 # fixes a bug on M1 mac where ghci has a strange behaviour when you use the arrow keys
 alias ghci="TERM=dumb ghci"
 alias stack="TERM=dumb stack"
-alias tmux="tmux"
 alias k="kubectl"
 alias hls="haskell-language-server-wrapper"
 alias arc="arduino-cli"

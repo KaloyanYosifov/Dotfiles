@@ -1,4 +1,4 @@
-# herdr config, with the keybindings of ../tmux/tmux.conf where herdr has a match.
+# herdr config with tmux-style keybindings. "tmux:" comments name the old tmux binding.
 # Herdr defaults that already match tmux.conf: h/j/k/l focus, v split, c new tab,
 # w workspace picker, shift+r reload, z zoom, x close pane, [ copy mode,
 # shift+h/j/k/l swap pane, g session navigator.
