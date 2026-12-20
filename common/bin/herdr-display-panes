@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Like tmux display-panes: draw the panes of the focused tab at their positions, with their
+# text and a big number, read one key, then focus that pane. Herdr runs it in a full-size popup.
+
+# Cut lines by characters, not bytes.
+export LC_CTYPE=en_US.UTF-8
+socket=${HERDR_SOCKET_PATH:-$HOME/.config/herdr/herdr.sock}
+focused=$(herdr pane list | jq -r '[.result.panes[] | select(.focused)][0].pane_id // empty')
+[[ -z $focused ]] && exit 0
+layout=$(herdr pane layout --pane "$focused" | jq -c .result.layout)
+
+glyph() {
+    case $1 in
+        1) rows=("  █  " " ██  " "  █  " "  █  " " ███ ") ;;
+        2) rows=("████ " "    █" " ███ " "█    " "█████") ;;
+        3) rows=("████ " "    █" " ███ " "    █" "████ ") ;;
+        4) rows=("█   █" "█   █" "█████" "    █" "    █") ;;
+        5) rows=("█████" "█    " "████ " "    █" "████ ") ;;
+        6) rows=(" ███ " "█    " "████ " "█   █" " ███ ") ;;
+        7) rows=("█████" "    █" "   █ " "  █  " "  █  ") ;;
+        8) rows=(" ███ " "█   █" " ███ " "█   █" " ███ ") ;;
+        9) rows=(" ███ " "█   █" " ████" "    █" " ███ ") ;;
+    esac
+}
+
+draw_pane() {
+    local n=$1 id=$2 x0=$3 y0=$4 x1=$5 y1=$6 color=$7 row col line text
+
+    line=$(printf '─%.0s' $(seq $((x1 - x0 - 1))))
+    printf '\e[%sm' "$color"
+    printf '\e[%d;%dH┌%s┐' $((y0 + 1)) $((x0 + 1)) "$line"
+    for ((row = y0 + 1; row < y1; row++)); do
+        printf '\e[%d;%dH│\e[%d;%dH│' $((row + 1)) $((x0 + 1)) $((row + 1)) $((x1 + 1))
+    done
+    printf '\e[%d;%dH└%s┘' $((y1 + 1)) $((x0 + 1)) "$line"
+
+    printf '\e[0;2m'
+    row=$((y0 + 1))
+    while IFS= read -r text && ((row < y1)); do
+        printf '\e[%d;%dH%s' $((row + 1)) $((x0 + 2)) "${text:0:$((x1 - x0 - 1))}"
+        row=$((row + 1))
+    done < <(herdr pane read "$id" --source visible --format text | expand)
+    printf '\e[0;1;%sm' "$color"
+
+    col=$(((x0 + x1) / 2))
+    row=$(((y0 + y1) / 2))
+    if ((x1 - x0 > 7 && y1 - y0 > 6)); then
+        glyph "$n"
+        for i in 0 1 2 3 4; do
+            printf '\e[%d;%dH%s' $((row - 1 + i)) $((col - 1)) "${rows[i]}"
+        done
+    else
+        printf '\e[%d;%dH%s' $((row + 1)) $((col + 1)) "$n"
+    fi
+    printf '\e[0m'
+}
+
+read -r ax ay aw ah < <(jq -r '.area | "\(.x) \(.y) \(.width) \(.height)"' <<< "$layout")
+cols=$(tput cols)
+lines=$(tput lines)
+ids=()
+
+printf '\e[?25l\e[2J'
+while read -r id x y w h is_focused; do
+    ids+=("$id")
+    color=34
+    [[ $is_focused == true ]] && color=31
+    draw_pane "${#ids[@]}" "$id" \
+        $(((x - ax) * cols / aw)) $(((y - ay) * lines / ah)) \
+        $(((x - ax + w) * cols / aw - 1)) $(((y - ay + h) * lines / ah - 1)) "$color"
+done < <(jq -r '.panes[] | "\(.pane_id) \(.rect.x) \(.rect.y) \(.rect.width) \(.rect.height) \(.focused)"' <<< "$layout")
+
+read -rsn1 -t 3 key
+printf '\e[?25h'
+[[ $key =~ ^[1-9]$ ]] && ((key <= ${#ids[@]})) || exit 0
+
+printf '{"id":"display-panes","method":"pane.focus","params":{"pane_id":"%s"}}\n' "${ids[key - 1]}" \
+    | nc -U -w 1 "$socket" > /dev/null

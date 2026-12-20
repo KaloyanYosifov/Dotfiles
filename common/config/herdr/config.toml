@@ -1,0 +1,71 @@
+# herdr config, with the keybindings of ../tmux/tmux.conf where herdr has a match.
+# Herdr defaults that already match tmux.conf: h/j/k/l focus, v split, c new tab,
+# w workspace picker, shift+r reload, z zoom, x close pane, [ copy mode,
+# shift+h/j/k/l swap pane, g session navigator.
+
+onboarding = false
+
+[theme]
+name = "one-light"
+auto_switch = true
+light_name = "one-light"
+dark_name = "one-dark"
+
+[ui]
+status_indicators = "symbols"
+# Blue from ../alacritty/theme.toml.
+accent = "#2f5af3"
+pane_scrollbars = false
+show_agent_labels_on_pane_borders = true
+# Tabs get a number, then ../zsh/plugins/4_herdr_tab_title.zsh names them after the running command.
+prompt_new_tab_name = false
+tab_bar_right = [
+  { type = "zoom" },
+  { type = "hostname" },
+  { type = "datetime", format = "%a %l:%M %p %Y-%m-%d" },
+]
+
+[ui.toast]
+delivery = "herdr"
+
+[keys]
+prefix = "ctrl+a"
+
+# tmux: v = split-window -h, s = split-window -v
+split_vertical = "prefix+v"
+split_horizontal = "prefix+s"
+settings = "prefix+comma"
+
+# tmux: bind -n C-n / C-b
+next_tab = "ctrl+n"
+previous_tab = "ctrl+b"
+
+# tmux: a = last-pane, d = detach, L = clear-history, ( = switch-client -l
+# clear_pane is not on shift+l, because herdr swaps panes with prefix+shift+h/j/k/l.
+last_pane = "prefix+a"
+detach = "prefix+d"
+clear_pane = "prefix+ctrl+l"
+previous_workspace = "prefix+("
+
+# j/k in the workspace picker (prefix+w) and navigate mode. Pane up/down move to shift
+# because navigate mode uses j/k for panes by default.
+navigate_workspace_up = ["k", "up"]
+navigate_workspace_down = ["j", "down"]
+navigate_pane_up = "shift+k"
+navigate_pane_down = "shift+j"
+
+# tmux: q = display-panes. Herdr has no pane overlays, so ../../bin/herdr-display-panes
+# draws a map of the tab with a number in each pane.
+[[keys.command]]
+key = "prefix+q"
+type = "popup"
+command = "$HOME/.local/bin/herdr-display-panes"
+width = "100%"
+height = "100%"
+
+# tmux: ] = paste-buffer. Herdr copy mode (prefix+[, v, y) yanks to the clipboard,
+# and herdr has no paste action, so paste the clipboard into the focused pane.
+[[keys.command]]
+key = "prefix+]"
+type = "shell"
+command = 'herdr pane send-text "$(herdr pane current | jq -r .result.pane.pane_id)" "$(pbpaste)"'

@@ -11,6 +11,21 @@ fi
 [[ -z $selected ]] && exit 0
 
 selected_name=$(basename "$selected" | tr . _)
+
+if [[ $HERDR_ENV == 1 ]]; then
+    workspace_id=$(herdr workspace list | jq -r --arg label "$selected_name" \
+        '.result.workspaces[] | select(.label == $label) | .workspace_id' | head -n 1)
+
+    if [[ -n $workspace_id ]]; then
+        herdr workspace focus "$workspace_id" > /dev/null
+        exit 0
+    fi
+
+    pane_id=$(herdr workspace create --cwd "$selected" --label "$selected_name" --focus | jq -r .result.root_pane.pane_id)
+    herdr pane send-text "$pane_id" "init-tmux" > /dev/null
+    exit 0
+fi
+
 tmux_running=$(pgrep tmux)
 
 function open_session {

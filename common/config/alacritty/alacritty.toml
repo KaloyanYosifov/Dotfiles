@@ -29,7 +29,7 @@ instance = "Alacritty"
 
 [window.padding]
 x = 10
-y = 10
+y = 18
 
 [[keyboard.bindings]]
 key = "Return"

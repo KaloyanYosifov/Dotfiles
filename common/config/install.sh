@@ -82,6 +82,18 @@ function install_tmux {
     done
 }
 
+function install_herdr {
+    echo "Installing herdr config"
+
+    # Link only config.toml: herdr keeps its sockets and session state in this directory.
+    HERDR_PATH=$HOME/.config/herdr
+
+    mkdir -p $HERDR_PATH
+    ln -sf $SCRIPT_DIR/herdr/config.toml $HERDR_PATH/config.toml
+
+    echo "Herdr config installed"
+}
+
 function install_zsh_config {
     echo "Installing zsh config"
 
@@ -145,6 +157,7 @@ install_alacritty
 install_gitconfig
 install_lf
 install_tmux
+install_herdr
 install_zsh_config
 install_neovim_config
 install_newsboat
