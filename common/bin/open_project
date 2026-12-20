@@ -26,8 +26,7 @@ workspace_id=$(herdr workspace list | jq -r --arg label "$selected_name" \
 if [[ -n $workspace_id ]]; then
     herdr workspace focus "$workspace_id" > /dev/null
 else
-    pane_id=$(herdr workspace create --cwd "$selected" --label "$selected_name" --focus | jq -r .result.root_pane.pane_id)
-    herdr pane send-text "$pane_id" "init-tmux" > /dev/null
+    herdr workspace create --cwd "$selected" --label "$selected_name" --focus > /dev/null
 fi
 
 [[ $HERDR_ENV == 1 ]] || exec herdr
