@@ -27,7 +27,7 @@ tab_bar_right = [
 ]
 
 [ui.toast]
-delivery = "herdr"
+delivery = "system"
 
 [keys]
 prefix = "ctrl+a"
